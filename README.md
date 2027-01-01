@@ -110,7 +110,7 @@ One of these is enough. If you have more, the languages of all of them are in th
 | PlayStation 4, Europe (`CUSA05262`) | English, French, German, Italian, Spanish | The game's package (`.pkg`) as dump tools make it, and its update's if you have it, or their folders |
 | PlayStation 4, Americas (`CUSA05083`) | English | The same |
 | PlayStation 4, Japan (`CUSA01290`) | Japanese | The same |
-| PlayStation 4, Hong Kong (`CUSA03873`) | Chinese | The same. **Untried:** nobody has run Psypher with a copy of it yet. If you have one, please tell me how it goes |
+| PlayStation 4, Hong Kong (`CUSA03873`) | Chinese | The same. **Untested:** I don't have this copy, and 0.9.0 stopped with an error. If you have it, please tell me how 0.9.1 goes |
 
 Psypher's own menus are in the same languages.
 

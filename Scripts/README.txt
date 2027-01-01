@@ -13,8 +13,8 @@ else, start Psypher and press Choose folder on its first screen.
     have it, or their folders unpacked. Images and packages are read as they are.
   - PlayStation 4, Americas (CUSA05083): the same.
   - PlayStation 4, Japan (CUSA01290): the same. The game and Psypher's own menus are then in Japanese.
-  - PlayStation 4, Hong Kong (CUSA03873): the same, in Chinese. Untried: nobody has run Psypher with a copy of it
-    yet. If you have one, please tell how it goes.
+  - PlayStation 4, Hong Kong (CUSA03873): the same, in Chinese. Untested: Psypher's author doesn't have this
+    copy. If you do, please tell how it goes.
 
 One alone is enough. If you have more, the languages of all of them are in the options. If Psypher doesn't find your copy, its first screen tells you what is there and why it
 can't play it; it keeps looking, so you can add files while it runs.

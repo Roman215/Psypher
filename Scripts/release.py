@@ -72,7 +72,7 @@ of the game's modes are there, Refined and Classic. You need your own copy of th
 
 - **Classic mode no longer gets stuck after you press R2**, the button that sorts your bags. This happened with every copy of the game
   except the European PlayStation 4 one.
-- With those copies, mixing and the signs over people's heads in Classic mode are drawn as they should be again.
+- With those copies, mixing and the signs over people's heads in Classic mode are also drawn correctly now.
 - Classic mode's first lesson names the right button for attacking.
 - Psypher looks harder for the letters in the Hong Kong copy, which stopped it with an error. I don't have that copy myself, so please tell
   me if it works now.
@@ -101,7 +101,7 @@ One of these is enough:
 - **PlayStation 3, Americas:** the disc's image (`.iso`, decrypted), or the game's folder.
 - **PlayStation 4, Europe, Americas or Japan:** the game's package (`.pkg`) as dump tools make it, and its update's if you have it, or their
   folders.
-- **PlayStation 4, Hong Kong:** the same, but nobody has tried Psypher with it yet.
+- **PlayStation 4, Hong Kong:** the same, but I don't know yet whether it works.
 
 ## Playing
 
