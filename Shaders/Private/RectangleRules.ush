@@ -1,0 +1,46 @@
+// The plain fills and copies the views and the group buffer use, and the finished screen's way to the display, by the rules every
+// frontend shares. Whoever includes this declares before:
+//	float4 Rectangle: of the target, in its pixels: left, top, right, bottom; float2 TargetSize
+//	float4 SourceRectangle: what a copy reads, in the source's texture coordinates; float4 FillColour
+//	Texture2D Source; SamplerState SourceSampler
+// and what ToneCurves.ush asks for.
+
+#pragma once
+
+#include "ToneCurves.ush"
+
+static const float2 RectangleCorners[6] = {float2(0, 0), float2(1, 0), float2(0, 1), float2(0, 1), float2(1, 0), float2(1, 1)};
+
+void RectangleVS(uint VertexId : SV_VertexID, out float4 OutPosition : SV_POSITION, out float2 OutTexel : TEXCOORD0)
+{
+	const float2 Corner = RectangleCorners[VertexId];
+	const float2 Pixel = lerp(Rectangle.xy, Rectangle.zw, Corner);
+	OutPosition = float4(Pixel.x / TargetSize.x * 2.0 - 1.0, 1.0 - Pixel.y / TargetSize.y * 2.0, 0.0, 1.0);
+	OutTexel = lerp(SourceRectangle.xy, SourceRectangle.zw, Corner);
+}
+
+float4 FillPS(float4 SvPosition : SV_POSITION, float2 Texel : TEXCOORD0) : SV_Target0
+{
+	return FillColour;
+}
+
+// The source's colour times the fill's, the fill's alpha: the source's own alpha unread.
+float4 CopyPS(float4 SvPosition : SV_POSITION, float2 Texel : TEXCOORD0) : SV_Target0
+{
+	return float4(Source.Sample(SourceSampler, Texel).rgb * FillColour.rgb, FillColour.a);
+}
+
+// The finished screen on a display of bytes: what lies between two of a byte's steps falls to either side by its share, in a fine
+// pattern, so that a slow change of colour shows no bands. What is a whole step stays itself.
+float4 ShowPS(float4 SvPosition : SV_POSITION, float2 Texel : TEXCOORD0) : SV_Target0
+{
+	const float2 Pixel = floor(SvPosition.xy);
+	const float3 Pattern = frac(52.9829189 * frac(dot(Pixel, float2(0.06711056, 0.00583715)) + float3(0.0, 0.35, 0.7)));
+	return float4(Source.Sample(SourceSampler, Texel).rgb + (Pattern - 0.5) * (0.998 / 255.0), 1.0);
+}
+
+// The source's colour through the two tone curves.
+float4 ToneCopyPS(float4 SvPosition : SV_POSITION, float2 Texel : TEXCOORD0) : SV_Target0
+{
+	return float4(ApplyToneCurve(ApplyToneCurve(Source.Sample(SourceSampler, Texel).rgb, 0), 1), 1.0);
+}

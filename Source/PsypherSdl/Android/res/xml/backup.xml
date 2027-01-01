@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+	<!-- The player's saves and options, and not their games. -->
+	<cloud-backup>
+		<include domain="external" path="Saved/SaveGames" />
+	</cloud-backup>
+	<device-transfer>
+		<include domain="external" path="Saved/SaveGames" />
+	</device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,74 @@
+// The framework's shaders for texts and shapes, by the rules every frontend shares: a list's vertices through the item's transform,
+// their colour times a texture's and the screen mask's, where they have them (TEXTURED, MASKED: 0 or 1). SHARP, for a text's letters alone
+// (each is two triangles of six vertices): the art is read for the display (ArtSampling.ush). POINT_SIZE: points are drawn, by a
+// GPU's interface that wants to be told how large. Whoever includes this declares before:
+//	StructuredBuffer<float4> Vertices; three float4s a vertex: its place, its colour, its texture coordinate; uint FirstVertex
+//	float4 Transform0 to Transform3: the item's world-to-clip transform, transposed: clip.c = dot(Transform[c], (x, y, z, 1))
+//	float2 TexelScale; float4 MaskRectangle; float TextureAlpha: 0 where the texture's alpha is not read
+//	Texture2D Picture, Mask; SamplerState PictureSampler, MaskSampler
+
+#pragma once
+
+#include "ArtSampling.ush"
+
+static const uint VertexFloat4s = 3;
+
+#if POINT_SIZE
+struct FPointSize
+{
+	[[vk::builtin("PointSize")]] float Size : PSIZE;
+};
+#endif
+
+void MainVS(uint VertexId : SV_VertexID, out float4 OutPosition : SV_POSITION, out float4 OutColour : TEXCOORD0,
+	out float2 OutTexel : TEXCOORD1, out float2 OutMask : TEXCOORD2
+#if SHARP
+	, out nointerpolation float4 OutCut : TEXCOORD3
+#endif
+#if POINT_SIZE
+	, out FPointSize OutPoint
+#endif
+	)
+{
+	const uint At = (FirstVertex + VertexId) * VertexFloat4s;
+	const float4 Point = float4(Vertices[At].xyz, 1.0);
+	OutPosition = float4(dot(Transform0, Point), dot(Transform1, Point), dot(Transform2, Point), dot(Transform3, Point));
+	OutColour = Vertices[At + 1];
+	OutTexel = Vertices[At + 2].xy * TexelScale;
+	OutMask = (OutPosition.xy - MaskRectangle.xy) / MaskRectangle.zw;
+#if SHARP
+	const uint VerticesOfLetter = 6;
+	const uint Letter = FirstVertex + VertexId / VerticesOfLetter * VerticesOfLetter;
+	OutCut = float4(1.0e9, 1.0e9, -1.0e9, -1.0e9);
+	for (uint Each = 0; Each < VerticesOfLetter; ++Each)
+	{
+		const float2 Corner = Vertices[(Letter + Each) * VertexFloat4s + 2].xy * TexelScale;
+		OutCut = float4(min(OutCut.xy, Corner), max(OutCut.zw, Corner));
+	}
+#endif
+#if POINT_SIZE
+	OutPoint.Size = 1.0;
+#endif
+}
+
+float4 MainPS(float4 SvPosition : SV_POSITION, float4 Colour : TEXCOORD0, float2 Texel : TEXCOORD1,
+	float2 MaskTexel : TEXCOORD2
+#if SHARP
+	, nointerpolation float4 Cut : TEXCOORD3
+#endif
+	) : SV_Target0
+{
+	float4 Result = Colour;
+#if TEXTURED
+#if SHARP
+	const float4 Read = SampleArt(Picture, PictureSampler, Texel, Cut);
+#else
+	const float4 Read = Picture.Sample(PictureSampler, Texel);
+#endif
+	Result *= float4(Read.rgb, lerp(1.0, Read.a, TextureAlpha));
+#endif
+#if MASKED
+	Result *= Mask.Sample(MaskSampler, MaskTexel);
+#endif
+	return Result;
+}

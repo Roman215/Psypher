@@ -1,0 +1,119 @@
+// The game's art read for a display of any resolution. Enlarged, it keeps the edges its pixels hold; made smaller, each pixel of
+// the display takes the mean of all the art it covers. Where a pixel of art is a pixel of the display it is the art's own.
+
+#pragma once
+
+// Colours are weighed by their alpha, so that what is clear lends none to an edge.
+struct FArtSum
+{
+	float4 Weighed;
+	float3 Plain;
+};
+
+float4 ColourOf(FArtSum Sum)
+{
+	return float4(Sum.Weighed.a > 1.0 / 1024.0 ? Sum.Weighed.rgb / Sum.Weighed.a : Sum.Plain, Sum.Weighed.a);
+}
+
+// The weights of the four pixels about a place by a curve through them (Catmull-Rom).
+float4 CurveWeights(float At)
+{
+	return float4(((-0.5 * At + 1.0) * At - 0.5) * At, (1.5 * At - 2.5) * At * At + 1.0, ((-1.5 * At + 2.0) * At + 0.5) * At,
+		(0.5 * At - 0.5) * At * At);
+}
+
+float LeastOf(float4 Values) { return min(min(Values.x, Values.y), min(Values.z, Values.w)); }
+float MostOf(float4 Values) { return max(max(Values.x, Values.y), max(Values.z, Values.w)); }
+
+// By the curve's cross: the two pixels in the middle of each way in one read, the four corners left out.
+float4 EnlargedArt(Texture2D Picture, SamplerState PictureSampler, float2 Texel, float2 First, float2 Last, float2 Size)
+{
+	const float2 Least = First + 0.5, Most = Last + 0.5;
+	const float2 Corner = floor(Texel - 0.5) + 0.5;
+	const float2 Part = Texel - Corner;
+	const float4 Across = CurveWeights(Part.x), Down = CurveWeights(Part.y);
+	const float2 Middle = float2(Across.y + Across.z, Down.y + Down.z);
+	const float2 Between = Corner + float2(Across.z, Down.z) / Middle;
+	const float4 Centre = Picture.SampleLevel(PictureSampler, clamp(Between, Least, Most) / Size, 0);
+	// Most of what is drawn is clear.
+	[branch]
+	if (Centre.a < 0.5 / 255.0)
+	{
+		return Centre;
+	}
+	const float2 Places[4] = {float2(Corner.x - 1.0, Between.y), float2(Corner.x + 2.0, Between.y), float2(Between.x, Corner.y - 1.0),
+		float2(Between.x, Corner.y + 2.0)};
+	const float Weights[4] = {Across.x * Middle.y, Across.w * Middle.y, Middle.x * Down.x, Middle.x * Down.w};
+	float Whole = Middle.x * Middle.y;
+	float4 Sum = Whole * float4(Centre.rgb * Centre.a, Centre.a);
+	[unroll]
+	for (int Each = 0; Each < 4; ++Each)
+	{
+		const float4 Art = Picture.SampleLevel(PictureSampler, clamp(Places[Each], Least, Most) / Size, 0);
+		Sum += Weights[Each] * float4(Art.rgb * Art.a, Art.a);
+		Whole += Weights[Each];
+	}
+	// The four pixels nearest, each by itself: the curve goes past none of what they hold.
+	const float2 Quad = clamp(Corner + 0.5, First + 1.0, max(Last, First + 1.0));
+	const float4 Red = Picture.GatherRed(PictureSampler, Quad / Size), Green = Picture.GatherGreen(PictureSampler, Quad / Size);
+	const float4 Blue = Picture.GatherBlue(PictureSampler, Quad / Size), Alpha = Picture.GatherAlpha(PictureSampler, Quad / Size);
+	const float Faintest = LeastOf(Alpha), Strongest = MostOf(Alpha);
+	const float3 Lowest = float3(LeastOf(Red), LeastOf(Green), LeastOf(Blue)), Highest = float3(MostOf(Red), MostOf(Green), MostOf(Blue));
+	const float3 Curved = clamp(Sum.rgb / max(Sum.a, 1.0 / 1024.0), Lowest, Highest);
+	// A read of several pixels mixes their colours whatever their alpha, which is right only where that hardly changes. At an edge
+	// each of the four counts by its own.
+	const float2 Near = saturate(clamp(Texel, Least, Most) - Quad + 0.5);
+	const float4 Shares = max(Alpha, 1.0 / 1024.0) * float4((1.0 - Near.x) * Near.y, Near.x * Near.y, Near.x * (1.0 - Near.y), (1.0 - Near.x) * (1.0 - Near.y));
+	const float3 Mixed = float3(dot(Shares, Red), dot(Shares, Green), dot(Shares, Blue)) / dot(Shares, 1.0);
+	const float Even = saturate(4.0 * Faintest / max(Strongest, 1.0 / 255.0) - 2.0);
+	return float4(lerp(Mixed, Curved, Even), clamp(Sum.a / Whole, Faintest, Strongest));
+}
+
+float4 ReducedArt(Texture2D Picture, SamplerState PictureSampler, float2 Texel, float2 Across, float2 Down, float2 First, float2 Last, float2 Size)
+{
+	const int MostReads = 8;
+	const int2 Reads = clamp(int2(ceil(float2(length(Across), length(Down)) - 0.01)), 1, MostReads);
+	FArtSum Sum = (FArtSum)0;
+	for (int Y = 0; Y < Reads.y; ++Y)
+	{
+		for (int X = 0; X < Reads.x; ++X)
+		{
+			const float2 At = Texel + Across * ((X + 0.5) / Reads.x - 0.5) + Down * ((Y + 0.5) / Reads.y - 0.5);
+			const float4 Art = Picture.SampleLevel(PictureSampler, clamp(At, First + 0.5, Last + 0.5) / Size, 0);
+			Sum.Weighed += float4(Art.rgb * Art.a, Art.a);
+			Sum.Plain += Art.rgb;
+		}
+	}
+	const float Share = 1.0 / (Reads.x * Reads.y);
+	Sum.Weighed *= Share;
+	Sum.Plain *= Share;
+	return ColourOf(Sum);
+}
+
+// A picture read at a place within the rectangle of it a piece is cut from (both in texture coordinates), its sampler bilinear.
+float4 SampleArt(Texture2D Picture, SamplerState PictureSampler, float2 Coordinate, float4 Cut)
+{
+	uint2 Pixels;
+	Picture.GetDimensions(Pixels.x, Pixels.y);
+	const float2 Size = float2(Pixels);
+	const float2 Texel = Coordinate * Size;
+	const float2 Across = ddx(Texel), Down = ddy(Texel);
+	const float Edge = 1.0 / 64.0;
+	const float2 First = floor(Cut.xy * Size + Edge);
+	const float2 Last = max(First, ceil(Cut.zw * Size - Edge) - 1.0);
+	// How many of the art's pixels one of the display's goes over; the two ways meet between one and a quarter more.
+	const float Rate = max(length(Across), length(Down));
+	const float Smaller = saturate((Rate - 1.0) * 4.0);
+	float4 Colour = 0.0;
+	[branch]
+	if (Smaller < 1.0)
+	{
+		Colour = EnlargedArt(Picture, PictureSampler, Texel, First, Last, Size);
+	}
+	[branch]
+	if (Smaller > 0.0)
+	{
+		Colour = lerp(Colour, ReducedArt(Picture, PictureSampler, Texel, Across, Down, First, Last, Size), Smaller);
+	}
+	return Colour;
+}

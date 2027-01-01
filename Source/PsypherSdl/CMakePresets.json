@@ -1,0 +1,55 @@
+{
+	"version": 6,
+	"configurePresets": [
+		{
+			"name": "windows",
+			"displayName": "Windows (MSVC)",
+			"generator": "Visual Studio 18 2026",
+			"binaryDir": "${sourceDir}/../../out/sdl/windows",
+			"condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+		},
+		{
+			"name": "linux",
+			"displayName": "Linux (Clang)",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/../../out/sdl/linux",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++" },
+			"condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+		},
+		{
+			"name": "linux-release",
+			"displayName": "Linux (Clang, for the systems players have: Linux/SteamRuntime.cmake)",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/../../out/sdl/linux-release",
+			"toolchainFile": "${sourceDir}/Linux/SteamRuntime.cmake",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release",
+				"CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG -gline-tables-only",
+				"CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG -gline-tables-only"
+			},
+			"condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+		},
+		{
+			"name": "android",
+			"displayName": "Android (the NDK's Clang)",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/../../out/sdl/android",
+			"toolchainFile": "$env{NDKROOT}/build/cmake/android.toolchain.cmake",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release",
+				"CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG -gline-tables-only",
+				"CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG -gline-tables-only",
+				"ANDROID_ABI": "arm64-v8a",
+				"ANDROID_PLATFORM": "android-29",
+				"ANDROID_STL": "c++_static",
+				"ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES": "ON"
+			}
+		}
+	],
+	"buildPresets": [
+		{ "name": "windows", "configurePreset": "windows", "configuration": "Release" },
+		{ "name": "linux", "configurePreset": "linux" },
+		{ "name": "linux-release", "configurePreset": "linux-release" },
+		{ "name": "android", "configurePreset": "android" }
+	]
+}

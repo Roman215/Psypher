@@ -1,0 +1,27 @@
+{
+	"version": 6,
+	"configurePresets": [
+		{
+			"name": "windows",
+			"displayName": "Windows (MSVC)",
+			"generator": "Visual Studio 18 2026",
+			"binaryDir": "${sourceDir}/../out/tests/windows",
+			"condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+		},
+		{
+			"name": "windows-addresses",
+			"displayName": "Windows (MSVC), every memory access checked",
+			"inherits": "windows",
+			"binaryDir": "${sourceDir}/../out/tests/windows-addresses",
+			"cacheVariables": { "PSYPHER_CHECK_ADDRESSES": "ON" }
+		}
+	],
+	"buildPresets": [
+		{ "name": "windows", "configurePreset": "windows", "configuration": "Release" },
+		{ "name": "windows-addresses", "configurePreset": "windows-addresses", "configuration": "Release" }
+	],
+	"testPresets": [
+		{ "name": "windows", "configurePreset": "windows", "configuration": "Release", "output": { "outputOnFailure": true }, "execution": { "jobs": 0 } },
+		{ "name": "windows-addresses", "configurePreset": "windows-addresses", "configuration": "Release", "output": { "outputOnFailure": true }, "execution": { "jobs": 0, "timeout": 3600 } }
+	]
+}

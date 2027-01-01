@@ -1,0 +1,87 @@
+# Builds the SDL version for macOS on GitHub's own Macs, and runs the core's tests on Apple silicon.
+# Runs when the apple-build branch is pushed, or by hand from the Actions tab.
+name: Apple
+
+on:
+  push:
+    branches: [apple-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VULKAN_SDK_VERSION: 1.4.357.0
+
+# The builds name how many files they compile at once: without a number make starts them all, more than these Macs' memory holds.
+# With -k they go on past a file that fails, to show every error in one run.
+jobs:
+  core:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # There is no game on these Macs: the tests that need one say they are skipped.
+      - name: Core tests
+        run: |
+          cmake -S Tests -B out/tests/macos -DCMAKE_BUILD_TYPE=Release
+          cmake --build out/tests/macos --parallel "$(sysctl -n hw.ncpu)" -- -k
+          ctest --test-dir out/tests/macos --parallel "$(sysctl -n hw.ncpu)" --output-on-failure
+
+  app:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # The shaders' compilers (dxc and spirv-cross) come with the Vulkan SDK.
+      - name: Install the Vulkan SDK
+        run: |
+          curl -sSfL -o vulkansdk.zip "https://sdk.lunarg.com/sdk/download/${VULKAN_SDK_VERSION}/mac/vulkansdk-macos-${VULKAN_SDK_VERSION}.zip"
+          unzip -q vulkansdk.zip
+          sudo "./vulkansdk-macOS-${VULKAN_SDK_VERSION}.app/Contents/MacOS/vulkansdk-macOS-${VULKAN_SDK_VERSION}" \
+            --root "$HOME/VulkanSDK" --accept-licenses --default-answer --confirm-command install
+          echo "VULKAN_SDK=$HOME/VulkanSDK/macOS" >> "$GITHUB_ENV"
+          ls "$HOME/VulkanSDK/macOS/bin"
+
+      # The oldest macOS it runs on is the first whose C++ library writes a float as text (std::to_chars).
+      - name: Build the app
+        run: |
+          cmake -S Source/PsypherSdl -B out/sdl/macos -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3
+          cmake --build out/sdl/macos --parallel "$(sysctl -n hw.ncpu)" -- -k
+          ctest --test-dir out/sdl/macos --output-on-failure
+          codesign --force --deep --sign - out/sdl/macos/PsypherSdl.app
+          codesign --verify --deep --strict out/sdl/macos/PsypherSdl.app
+          plutil -lint out/sdl/macos/PsypherSdl.app/Contents/Info.plist
+
+      # An archive keeps what may be run and the bundle's signature, which the runner's own upload does not.
+      - name: Pack it
+        run: |
+          package=out/package/Psypher
+          mkdir -p out/apple "$package/Games" "$package/Mods" "$package/Licenses"
+          cp Scripts/README.txt Docs/Modding.md "$package/"
+          cp LICENSE "$package/Licenses/Psypher.txt"
+          cp ThirdPartyNotices.md "$package/Licenses/"
+          cp out/sdl/macos/PsypherSdl.app/Contents/Resources/NOTICES.txt "$package/Licenses/SDL.txt"
+          ditto out/sdl/macos/PsypherSdl.app "$package/PsypherSdl.app"
+          ditto -c -k --keepParent "$package" out/apple/Psypher-SDL-macOS.zip
+
+      # Without a game the app opens its window, makes everything it draws with, asks for a game and leaves by itself.
+      - name: The app starts
+        run: |
+          log="$HOME/Library/Application Support/Romasters/Psypher/Logs/Psypher-SDL.log"
+          status=0
+          SDL_AUDIODRIVER=dummy out/package/Psypher/PsypherSdl.app/Contents/MacOS/PsypherSdl -Seconds=20 || status=$?
+          cat "$log"
+          test "$status" = 0
+          grep -q "Drawing through metal" "$log"
+          grep -q "Played for as long as it was to" "$log"
+          ! grep -qE "Error: |cannot be drawn" "$log"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: psypher-sdl-macos
+          path: out/apple

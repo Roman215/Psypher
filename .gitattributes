@@ -1,0 +1,14 @@
+* text=auto
+
+*.sh    text eol=lf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+Scripts/README.txt text eol=crlf
+
+*.uasset binary
+*.umap   binary
+*.png    binary
+*.ico    binary
+*.ttf    binary
+*.otf    binary
+*.wav    binary

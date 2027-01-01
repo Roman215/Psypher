@@ -1,0 +1,13 @@
+// The fills and copies (RectangleRules.ush) for the engine.
+
+#include "/Engine/Public/Platform.ush"
+
+float4 Rectangle;
+float2 TargetSize;
+float4 SourceRectangle;
+float4 FillColour;
+float4 ToneCurves[16];
+Texture2D Source;
+SamplerState SourceSampler;
+
+#include "RectangleRules.ush"

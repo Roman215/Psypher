@@ -1,0 +1,30 @@
+// The framework's shaders for texts and shapes (MeshRules.ush) for the engine.
+
+#include "/Engine/Public/Platform.ush"
+
+#ifndef TEXTURED
+#define TEXTURED 0
+#endif
+#ifndef MASKED
+#define MASKED 0
+#endif
+#ifndef SHARP
+#define SHARP 0
+#endif
+
+StructuredBuffer<float4> Vertices;
+uint FirstVertex;
+float4 Transform0;
+float4 Transform1;
+float4 Transform2;
+float4 Transform3;
+float2 TexelScale;
+float4 MaskRectangle;
+float TextureAlpha;
+
+Texture2D Picture;
+SamplerState PictureSampler;
+Texture2D Mask;
+SamplerState MaskSampler;
+
+#include "MeshRules.ush"

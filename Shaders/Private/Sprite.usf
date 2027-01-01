@@ -1,0 +1,50 @@
+// The framework's sprite shaders (SpriteRules.ush) for the engine.
+
+#include "/Engine/Public/Platform.ush"
+
+#ifndef POSES
+#define POSES 1
+#endif
+#ifndef TEXTURED
+#define TEXTURED 0
+#endif
+#ifndef MASKED
+#define MASKED 0
+#endif
+#ifndef SHARP
+#define SHARP 0
+#endif
+#ifndef FOG
+#define FOG 0
+#endif
+#ifndef COLOUR_MATRIX
+#define COLOUR_MATRIX 0
+#endif
+#ifndef GREY
+#define GREY 0
+#endif
+#ifndef TONE
+#define TONE 0
+#endif
+
+StructuredBuffer<float4> Vertices;
+uint FirstVertex;
+float4 Transform0;
+float4 Transform1;
+float4 Transform2;
+float4 Transform3;
+float4 Weights;
+float4 MaterialColour;
+float2 InverseTextureSize;
+float4 MaskRectangle;
+float4 FogColour;
+float4 ColourMatrix[3];
+float GreyRate;
+float4 ToneCurves[16];
+
+Texture2D Picture;
+SamplerState PictureSampler;
+Texture2D Mask;
+SamplerState MaskSampler;
+
+#include "SpriteRules.ush"

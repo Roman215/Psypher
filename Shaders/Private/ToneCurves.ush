@@ -1,0 +1,21 @@
+// A colour through one of two curves, each of two straight pieces a channel. Whoever includes this declares float4 ToneCurves[16] before:
+// for each curve, the source's minimum, anchor, and the spans below and above it; the destination's minimum and its spans; the channels it
+// acts on and its strength.
+
+#pragma once
+
+float3 ApplyToneCurve(float3 Value, uint Curve)
+{
+	const uint At = Curve * 8;
+	const float3 SourceMin = ToneCurves[At + 0].rgb;
+	const float3 SourceAnchor = ToneCurves[At + 1].rgb;
+	const float3 SourceLow = ToneCurves[At + 2].rgb;
+	const float3 SourceHigh = ToneCurves[At + 3].rgb;
+	const float3 DestinationMin = ToneCurves[At + 4].rgb;
+	const float3 DestinationLow = ToneCurves[At + 5].rgb;
+	const float3 DestinationHigh = ToneCurves[At + 6].rgb;
+	const float4 Use = ToneCurves[At + 7];
+	const float3 Curved = DestinationMin + DestinationLow * saturate((Value - SourceMin) * rcp(SourceLow))
+		+ DestinationHigh * saturate((Value - SourceAnchor) * rcp(SourceHigh));
+	return Value + (Curved - Value) * Use.rgb * Use.w;
+}

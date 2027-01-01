@@ -1,0 +1,110 @@
+// The framework's sprite shaders, by the rules every frontend shares: a part's fan of six vertices (its centre, four corners and the
+// first again) of one, two or four poses blended (POSES), through the item's transform; its colour, texture and mask (TEXTURED, MASKED);
+// then grey, the colour matrix, the tone curves and fog (GREY, COLOUR_MATRIX, TONE, FOG), each where the part asks for it: whoever
+// includes this says each as 0 or 1, or as what tells it. SHARP: the art is read for the display (ArtSampling.ush). It declares before:
+//	StructuredBuffer<float4> Vertices; seven float4s a vertex: positions of poses 0-1 and 2-3, colours of poses 0-3 (bytes), the texel
+//		coordinate; uint FirstVertex
+//	float4 Transform0 to Transform3: the item's world-to-clip transform, transposed: clip.c = dot(Transform[c], (x, y, 0, 1))
+//	float4 Weights: t for two poses, the four Catmull-Rom weights for four
+//	float4 MaterialColour, MaskRectangle, FogColour, ColourMatrix[3]; float2 InverseTextureSize; float GreyRate
+//	Texture2D Picture, Mask; SamplerState PictureSampler, MaskSampler
+// and what ToneCurves.ush asks for.
+
+#pragma once
+
+#include "ArtSampling.ush"
+#include "ToneCurves.ush"
+
+static const uint VertexFloat4s = 7;
+
+float4 VertexValue(uint Vertex, uint Field)
+{
+	return Vertices[(FirstVertex + Vertex) * VertexFloat4s + Field];
+}
+
+float2 PosePosition(uint Vertex, uint Pose)
+{
+	const float4 Pair = VertexValue(Vertex, Pose / 2);
+	return (Pose & 1) != 0 ? Pair.zw : Pair.xy;
+}
+
+void MainVS(uint VertexId : SV_VertexID, out float4 OutPosition : SV_POSITION, out float4 OutColour : TEXCOORD0,
+	out float2 OutTexel : TEXCOORD1, out float2 OutMask : TEXCOORD2
+#if SHARP
+	, out nointerpolation float4 OutCut : TEXCOORD3
+#endif
+	)
+{
+	// Four triangles of the fan: the centre, a corner and the next.
+	const uint Triangle = VertexId / 3;
+	const uint Corner = VertexId % 3;
+	const uint Vertex = Corner == 0 ? 0 : Triangle + Corner;
+	float2 Position;
+	float4 Colour;
+#if POSES == 1
+	Position = PosePosition(Vertex, 0);
+	Colour = VertexValue(Vertex, 2) * (1.0 / 255.0);
+#elif POSES == 2
+	const float2 P0 = PosePosition(Vertex, 0);
+	const float2 P1 = PosePosition(Vertex, 1);
+	Position = P0 + (P1 - P0) * Weights.x;
+	const float4 C0 = VertexValue(Vertex, 2) * (1.0 / 255.0);
+	const float4 C1 = VertexValue(Vertex, 3) * (1.0 / 255.0);
+	Colour = C0 + (C1 - C0) * Weights.x;
+#else
+	Position = Weights.x * PosePosition(Vertex, 0) + Weights.y * PosePosition(Vertex, 1);
+	Position = Position + PosePosition(Vertex, 2) * Weights.z;
+	Position = Position + PosePosition(Vertex, 3) * Weights.w;
+	float4 Bytes = Weights.x * VertexValue(Vertex, 2) + Weights.y * VertexValue(Vertex, 3);
+	Bytes = Bytes + VertexValue(Vertex, 4) * Weights.z;
+	Bytes = Bytes + VertexValue(Vertex, 5) * Weights.w;
+	Colour = saturate(Bytes * (1.0 / 255.0));
+#endif
+	const float4 Point = float4(Position, 0.0, 1.0);
+	OutPosition = float4(dot(Transform0, Point), dot(Transform1, Point), dot(Transform2, Point), dot(Transform3, Point));
+	OutColour = Colour * MaterialColour;
+	OutTexel = VertexValue(Vertex, 6).xy * InverseTextureSize;
+	OutMask = saturate((OutPosition.xy - MaskRectangle.xy) / MaskRectangle.zw);
+#if SHARP
+	const float2 Corners[4] = {VertexValue(1, 6).xy, VertexValue(2, 6).xy, VertexValue(3, 6).xy, VertexValue(4, 6).xy};
+	OutCut = float4(min(min(Corners[0], Corners[1]), min(Corners[2], Corners[3])) * InverseTextureSize,
+		max(max(Corners[0], Corners[1]), max(Corners[2], Corners[3])) * InverseTextureSize);
+#endif
+}
+
+float4 MainPS(float4 SvPosition : SV_POSITION, float4 Colour : TEXCOORD0, float2 Texel : TEXCOORD1,
+	float2 MaskTexel : TEXCOORD2
+#if SHARP
+	, nointerpolation float4 Cut : TEXCOORD3
+#endif
+	) : SV_Target0
+{
+	float4 Result = Colour;
+#if SHARP
+	Result *= SampleArt(Picture, PictureSampler, Texel, Cut);
+#elif TEXTURED
+	Result *= Picture.Sample(PictureSampler, Texel);
+#endif
+#if MASKED
+	Result *= Mask.Sample(MaskSampler, MaskTexel);
+#endif
+	if (GREY)
+	{
+		const float Mean = (Result.r + Result.g + Result.b) * 0.33333334;
+		Result.rgb = Result.rgb + (Mean - Result.rgb) * GreyRate;
+	}
+	if (COLOUR_MATRIX)
+	{
+		Result.rgb = float3(dot(ColourMatrix[0].xyz, Result.rgb) * ColourMatrix[0].w,
+			dot(ColourMatrix[1].xyz, Result.rgb) * ColourMatrix[1].w, dot(ColourMatrix[2].xyz, Result.rgb) * ColourMatrix[2].w);
+	}
+	if (TONE)
+	{
+		Result.rgb = ApplyToneCurve(ApplyToneCurve(Result.rgb, 0), 1);
+	}
+	if (FOG)
+	{
+		Result.rgb = (FogColour.rgb * FogColour.a + Result.rgb) - FogColour.a * Result.rgb;
+	}
+	return Result;
+}
