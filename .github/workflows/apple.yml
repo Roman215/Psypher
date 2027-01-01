@@ -64,6 +64,7 @@ jobs:
           cp Scripts/README.txt Docs/Modding.md "$package/"
           cp LICENSE "$package/Licenses/Psypher.txt"
           cp ThirdPartyNotices.md "$package/Licenses/"
+          cp Source/ThirdParty/Rcheevos/LICENSE "$package/Licenses/rcheevos.txt"
           cp out/sdl/macos/PsypherSdl.app/Contents/Resources/NOTICES.txt "$package/Licenses/SDL.txt"
           ditto out/sdl/macos/PsypherSdl.app "$package/PsypherSdl.app"
           ditto -c -k --keepParent "$package" out/apple/Psypher-SDL-macOS.zip
