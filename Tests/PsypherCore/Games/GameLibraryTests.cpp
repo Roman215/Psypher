@@ -10,6 +10,7 @@
 #include <catch_amalgamated.hpp>
 
 #include <fstream>
+#include <system_error>
 
 using namespace Psypher;
 
@@ -148,7 +149,9 @@ TEST_CASE("The PS3 release is found in its disc's image, the same as in its fold
 {
 	const std::filesystem::path Games = PSYPHER_GAMES_DIR;
 	std::filesystem::path Disc;
-	for (const auto& Each : std::filesystem::directory_iterator(Games))
+	// The folder is the player's to make: a fresh checkout has none.
+	std::error_code Missing;
+	for (const auto& Each : std::filesystem::directory_iterator(Games, Missing))
 	{
 		Disc = Each.path().extension() == ".iso" ? Each.path() : Disc;
 	}
