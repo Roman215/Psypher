@@ -81,6 +81,8 @@ namespace Psypher
 		constexpr std::array NamedArchives{FNamedArchive{"odin2_bt_cn.cpk", {PlayStation4HongKong, Shared, Chinese, 0}},
 			FNamedArchive{"odin2_or_cn.cpk", {PlayStation4HongKong, Classic, Chinese, 0}},
 			FNamedArchive{"odin2_re_cn.cpk", {PlayStation4HongKong, Refined, Chinese, 0}}};
+		/** What a copy sold in Asia has beside those. */
+		constexpr std::array<std::string_view, 3> KoreanArchives{"odin2_bt_ko.cpk", "odin2_or_ko.cpk", "odin2_re_ko.cpk"};
 
 		constexpr std::array AmericanLanguages{English};
 		constexpr std::array EuropeanLanguages{English, French, German, Italian, Spanish};
@@ -241,6 +243,12 @@ namespace Psypher
 			for (const FNamedArchive& Named : NamedArchives)
 			{
 				if (Name.size() == Named.Name.size() && HasExtension(Name, Named.Name)) { return Named.Role; }
+			}
+			if (std::ranges::any_of(KoreanArchives, [&Name](std::string_view Each) { return Name.size() == Each.size() && HasExtension(Name, Each); }))
+			{
+				const std::string Told = "The game's Korean version is not played yet, only the Chinese one beside it.";
+				if (std::ranges::find(Remarks, Told) == Remarks.end()) { Remarks.push_back(Told); }
+				return std::nullopt;
 			}
 			Remarks.push_back(ArchiveName(Candidate.Path, Candidate.PathInPackage) + " is not from a release Psypher plays.");
 			return std::nullopt;

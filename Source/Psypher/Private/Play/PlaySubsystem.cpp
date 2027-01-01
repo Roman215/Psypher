@@ -7,6 +7,8 @@
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "Games/GameLauncher.h"
+#include "HAL/PlatformMisc.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/App.h"
@@ -118,6 +120,8 @@ Psypher::IWebPages* UPlaySubsystem::Web()
 	}
 	return WebPages.Get();
 }
+
+bool UPlaySubsystem::IsKeptUpToDate() const { return !FPlatformMisc::GetEnvironmentVariable(ANSI_TO_TCHAR(Psypher::LauncherVariable)).IsEmpty(); }
 
 std::string UPlaySubsystem::Version() const { return TCHAR_TO_UTF8(*ProjectVersion()); }
 

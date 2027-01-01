@@ -11,7 +11,7 @@ Describe the problem and what you expected to happen.
 Refined or Classic mode? Where were you in the game? What did you do just before the problem? Include steps to reproduce it if you can. Please say "spoiler" at the top if it's about the later story.
 
 **Versions**
-Which download of Psypher are you using? The file name is enough, for example `Psypher-0.9.0-Windows-x64.zip`. Which copy of the game do you play: PlayStation 3 or 4, and from which region? Do you use any mods?
+Which download of Psypher are you using? The file name is enough, for example `Psypher-0.9.1-Windows-x64.zip`. Which copy of the game do you play: PlayStation 3 or 4, and from which region? Do you use any mods?
 
 **Log or crash report**
 - **On Windows:** attach the newest file in `%LOCALAPPDATA%\Romasters\Psypher\Saved\Logs`. If the game crashed, zip the newest folder in `Crashes` beside it and attach that too.

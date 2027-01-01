@@ -228,7 +228,10 @@ TEST_CASE("What lies about in Classic told step by step", "[.][ClassicItemTrace]
 
 TEST_CASE("What lies about in Classic falls, is struck and is taken in every step as the original's", "[Simulation][ClassicItems][GameData]")
 {
-	PSYPHER_REQUIRE_RELEASE(Release, EReleaseId::PlayStation4Europe);
+	// The board and the mixing go by their drawings, which each release numbers in its own way.
+	const auto Id = GENERATE(EReleaseId::PlayStation4Europe, EReleaseId::PlayStation3America, EReleaseId::PlayStation4America, EReleaseId::PlayStation4Japan);
+	PSYPHER_REQUIRE_RELEASE(Release, Id);
+	INFO("release " << ReleaseName(Id));
 	Tests::FClassicArtOf Arts(Release);
 	for (const Tests::FClassicItemCase& Case : Tests::ClassicItemCases)
 	{

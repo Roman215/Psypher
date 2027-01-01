@@ -243,12 +243,12 @@ TEST_CASE("The Hong Kong release is known by its archives' names, and lacks what
 {
 	FScratchFolder Folder("LibraryHongKong");
 	const std::vector<uint8> Own = EmptyArchive();
-	for (const char* Name : {"Odin2_RE_CN.CPK", "Odin2_OR_CN.CPK", "Odin2_RE_KO.CPK"})
+	for (const char* Name : {"Odin2_RE_CN.CPK", "Odin2_OR_CN.CPK", "Odin2_OR_KO.CPK", "Odin2_RE_KO.CPK"})
 	{
 		std::ofstream(Folder.Path / Name, std::ios::binary).write(reinterpret_cast<const char*>(Own.data()), static_cast<std::streamsize>(Own.size()));
 	}
 	const FGameSearch Search = SearchGames(Folder.Path);
 	CHECK(Search.Releases.empty());
-	CHECK(Search.Remarks == std::vector<std::string>{"Odin2_RE_KO.CPK is not from a release Psypher plays.",
+	CHECK(Search.Remarks == std::vector<std::string>{"The game's Korean version is not played yet, only the Chinese one beside it.",
 		"PlayStation 4 (Hong Kong): not all of it is here. Missing: the files both modes share."});
 }

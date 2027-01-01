@@ -47,9 +47,16 @@ namespace Psypher::Presentation
 		}
 	}
 
-	uint8 ClassicButtons::IconOf(int32 Button)
+	std::array<uint8, ClassicWord::Buttons> ClassicButtons::Icons(const FClassicFlags& Flags, int32 Book)
 	{
-		return 0 <= Button && static_cast<std::size_t>(Button) < ButtonIcons.size() ? ButtonIcons[static_cast<std::size_t>(Button)] : uint8{0};
+		std::array<uint8, Actions> Made{};
+		for (std::size_t Action = 0; Action < Actions; ++Action)
+		{
+			int32 Button = Flags.Word(Action == Guard ? ClassicWord::GuardButton(Book) : ClassicWord::FirstButton + static_cast<int32>(Action));
+			if (Button == ClassicWord::AsTheStrike) { Button = Flags.Word(ClassicWord::FirstButton); }
+			if (0 <= Button && static_cast<std::size_t>(Button) < ButtonIcons.size()) { Made[Action] = ButtonIcons[static_cast<std::size_t>(Button)]; }
+		}
+		return Made;
 	}
 
 	FClassicOptions::FClassicOptions(const FClassicPen& InPen, FClassicFlags& InFlags, FGameOptions& InShared, int32 InBook, const FClassicPortParts& InPort,

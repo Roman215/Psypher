@@ -89,6 +89,13 @@ TEST_CASE("The newest version is asked for as the game starts, unless the player
 		const FGamePlay Play(Folders, Program);
 		CHECK(Program.Pages.Asked.size() == 1);
 	}
+	// A launcher that brings the new versions is not asked past.
+	Program.bKeptUpToDate = true;
+	{
+		const FGamePlay Play(Folders, Program);
+		CHECK(Program.Pages.Asked.size() == 1);
+	}
+	Program.bKeptUpToDate = false;
 	FGameOptions Options;
 	Options.Port.bAsksForUpdates = false;
 	REQUIRE_FALSE(FGameSaves(Folders.Saves).KeepOptions(Options));

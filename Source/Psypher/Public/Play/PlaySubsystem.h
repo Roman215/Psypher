@@ -70,6 +70,7 @@ private:
 	virtual void Hear(std::shared_ptr<Psypher::FSoundQueue> Sound) override;
 	virtual Psypher::IGameWindow* Window() override { return PlayWindow.Get(); }
 	virtual Psypher::IWebPages* Web() override;
+	virtual bool IsKeptUpToDate() const override;
 	virtual Psypher::IGameTyping* Typing() override { return &Typed; }
 	virtual std::string Version() const override;
 	virtual void Quit() override;

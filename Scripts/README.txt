@@ -140,6 +140,8 @@ GOOD TO KNOW
   - To have all of that beside the game instead, on a USB drive for instance, make a folder named Portable next to
     Psypher.exe. The saves and settings you have are copied into it the first time; the old ones stay where they are.
     Delete or rename the folder to go back to those.
+  - If you play through RecompLauncher, all of that is in the recompdata folder where it installed Psypher, and the
+    launcher looks after updates. To carry on with saves you already have, copy your SaveGames folder into Saved there.
   - If something goes wrong, the log of each run is in %LOCALAPPDATA%\Romasters\Psypher\Saved\Logs, or in
     Portable\Saved\Logs if you have that folder. It helps to send the newest with a report, and after a crash also the
     newest folder in Crashes beside it. Report problems at https://github.com/Roman215/Psypher/issues.

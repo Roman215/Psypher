@@ -1,8 +1,8 @@
 """The recomplauncher.json a package carries beside its program, for RecompLauncher (recomplauncher.com).
 
 The launcher installs a release from GitHub, asks for the player's copy of the game, puts it into the package's Games folder before each
-start (as a link, or a copy on another drive) and starts the program. It backs up the saves and sends the newest log with a crash report:
-both lie in the Portable folder beside the program where there is one, else in the user's own folder.
+start (as a link, or a copy on another drive) and starts the program. It keeps a folder for all that the game writes ({data}), which the
+program goes by where it is told of it, backs up the saves in it and sends the newest log there with a crash report.
 """
 
 import json
@@ -10,11 +10,10 @@ from pathlib import Path
 
 NAME = "recomplauncher.json"
 SCHEMA = "https://recomplauncher.com/schema/recomplauncher.json"
-PORTABLE = "{install}/Portable"
-# Each platform's program, the folder of the user's that programs keep their files in with what lies between it and the saves, and what it needs.
+# Each platform's program, the folder of the player's files, and what it needs.
 PLATFORMS = {
-    "Windows": ("Psypher.exe", "{local}/Romasters/Psypher", "/Saved", {"windows": {"version": "10", "graphics": {"d3d11": "11_0"}}}),
-    "Linux": ("PsypherSdl", "{local}/Romasters/Psypher", "", {"linux": {"glibc": "2.31", "graphics": {"vulkan": "1.0"}}}),
+    "Windows": ("Psypher.exe", "{data}/Saved", {"windows": {"version": "10", "graphics": {"d3d11": "11_0"}}}),
+    "Linux": ("PsypherSdl", "{data}", {"linux": {"glibc": "2.31", "graphics": {"vulkan": "1.0"}}}),
 }
 # The launcher takes the kinds of file a copy may be from its label's words: each has to be named there. No check is asked for: it reads no
 # PlayStation package or disc image, and the game's first screen says itself what is wrong with a copy.
@@ -41,7 +40,7 @@ INPUTS = [
 
 def manifest(platform):
     """The manifest of a package for platform: "Windows" (the Unreal version) or "Linux"."""
-    program, user, within, system = PLATFORMS[platform]
+    program, profile, system = PLATFORMS[platform]
     return {
         "$schema": SCHEMA,
         "format": 1,
@@ -49,10 +48,9 @@ def manifest(platform):
         "repo": "Roman215/Psypher",
         "inputs": INPUTS,
         "start": {"program": [program], "opens": "game"},
-        "saves": [f"{PORTABLE}{within}/SaveGames", f"{user}{within}/SaveGames"],
+        "saves": [f"{profile}/SaveGames"],
         "folders": {
-            "saves": [{"path": f"{PORTABLE}{within}/SaveGames", "if": PORTABLE}, {"path": f"{user}{within}/SaveGames"}],
-            "logs": [{"path": f"{PORTABLE}{within}/Logs", "if": PORTABLE}, {"path": f"{user}{within}/Logs"}],
+            "logs": [{"path": f"{profile}/Logs"}],
             "mods": [{"path": "{install}/Mods"}],
         },
         "system": system,

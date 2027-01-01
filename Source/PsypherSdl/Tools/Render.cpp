@@ -393,6 +393,8 @@ namespace
 		Last.Chapter = Options.Chapter;
 		Last.Act = Options.Act;
 		Last.Her.emplace();
+		// The bags a new game gives her.
+		for (int32 Bag = 0; Bag < 2; ++Bag) { Last.Her->Bags.Add(8); }
 		Last.Her->Life = std::numeric_limits<int16>::max();
 		Last.Her->LifeLevel = Last.Her->StrengthLevel = Options.Level;
 		(*Game)->OpenBook(Options.Book);

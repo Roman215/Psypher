@@ -41,6 +41,8 @@ namespace Psypher
 		virtual IGameWindow* Window() = 0;
 		/** The web, which the port's newest version is asked for on (none: it is not). */
 		virtual IWebPages* Web() = 0;
+		/** It was started by a launcher that brings the port's new versions itself: the game asks for none. */
+		virtual bool IsKeptUpToDate() const { return false; }
 		/** What the player types into the menus is taken by it (none: nothing can be typed, and nobody signs in to RetroAchievements). */
 		virtual IGameTyping* Typing() { return nullptr; }
 		/** The files of their copies the player has picked, on a device whose folders cannot be looked through (any other: none, and they put

@@ -108,8 +108,10 @@ namespace Psypher
 		return HasPortable(Beside) ? InPortable(Beside, Usual, Within).Folder : Usual;
 	}
 
-	FProfile FindProfile(const std::filesystem::path& Beside, const std::filesystem::path& Programs, const std::filesystem::path& Within)
+	FProfile FindProfile(const std::filesystem::path& Beside, const std::filesystem::path& Programs, const std::filesystem::path& Within,
+		const std::filesystem::path& Launchers)
 	{
+		if (!Launchers.empty()) { return {In(Launchers, Within), {}, {}}; }
 		const FPath Before = Programs / PortName, Shared = Programs / SharedName / PortName;
 		std::error_code Error;
 		// Without saved games the shared one holds at most a log and what the engine keeps.

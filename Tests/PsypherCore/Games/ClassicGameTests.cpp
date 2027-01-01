@@ -678,6 +678,8 @@ TEST_CASE("The Classic options are set from the pause menu", "[Games][ClassicGam
 	{
 		CHECK(Flags.Word(ClassicWord::FirstButton + static_cast<int32>(Each)) == FirstRelease[Each]);
 	}
+	// What is struck and held by the strike's button shows that one's picture, as the first lesson names it.
+	CHECK(Presentation::ClassicButtons::Icons(Flags, 0) == std::array<uint8, ClassicWord::Buttons>{2, 1, 2, 4, 0, 3, 6, 7, 5});
 
 	Room.Press(EPadButton::Down);
 	Room.Press(EPadButton::Cross);

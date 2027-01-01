@@ -1,6 +1,8 @@
 #include "Play/PlayersProfile.h"
 
+#include "Games/GameLauncher.h"
 #include "Games/ProfileFolder.h"
+#include "HAL/PlatformMisc.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformProperties.h"
 #include "Misc/CommandLine.h"
@@ -32,7 +34,8 @@ namespace
 		FString Given;
 		if (!FParse::Value(FCommandLine::Get(), TEXT("UserDir="), Given))
 		{
-			const Psypher::FProfile Found = Psypher::FindProfile(Beside, FPlatformProcess::UserSettingsDir(), WithinOwn);
+			const FString Launchers = FPlatformMisc::GetEnvironmentVariable(ANSI_TO_TCHAR(Psypher::LauncherFolderVariable));
+			const Psypher::FProfile Found = Psypher::FindProfile(Beside, FPlatformProcess::UserSettingsDir(), WithinOwn, *Launchers);
 			if (!Found.Unmoved.empty()) { UE_LOG(LogPsypher, Warning, TEXT("%s"), UTF8_TO_TCHAR(Found.Unmoved.c_str())); }
 			if (!Found.Moved.empty()) { UE_LOG(LogPsypher, Display, TEXT("%s"), UTF8_TO_TCHAR(Found.Moved.c_str())); }
 			return FullPath(Found.Folder);

@@ -5,6 +5,7 @@
 
 #include <array>
 #include <optional>
+#include <string_view>
 
 namespace Psypher::Simulation
 {
@@ -88,8 +89,9 @@ namespace Psypher::Simulation
 		void Shows(const FClassicFlags& Flags);
 		/** It stands at its side, unseen. */
 		void HoldsMade();
-		void Change(FClassicPicture& Picture, int32 Animation) const;
-		FClassicPicture& Made(std::optional<FClassicPicture>& Picture, int32 Animation) const;
+		/** The frame's drawing, of those to her right and to her left. */
+		void ChangeFrame(const std::array<std::string_view, 2>& Sides);
+		FClassicPicture& Made(std::optional<FClassicPicture>& Picture, std::string_view Animation) const;
 
 		FClassicWorld& World;
 		EState State = EState::Opens;

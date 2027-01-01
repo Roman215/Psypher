@@ -9,7 +9,7 @@ are there, Refined and Classic.
 You need [your own copy of the game](#supported-releases). Psypher doesn't include any game data.
 
 **Status:** Both modes are complete, from the title screen through all five stories to the endings, and the way they play has been
-checked against the original game's code. It's 0.9.0 and not 1.0 because few people have played it yet. I'm playing through Refined mode
+checked against the original game's code. It isn't 1.0 yet because few people have played it. I'm playing through Refined mode
 myself and have finished the first book; automated tests have played the rest. I've only played the beginning of Classic mode. I fix
 problems as people report them: see [Reporting a problem](#reporting-a-problem).
 
@@ -202,6 +202,10 @@ Your saves, options and logs are here:
 To keep all of it beside the game instead, on a USB drive for instance, close Psypher and make a folder named `Portable` next to `Games`. The
 next time it starts, Psypher copies your saves and options there and uses that copy from then on.
 
+If you play through [RecompLauncher](https://recomplauncher.com), all of it is in `recompdata` in the folder it installed Psypher to. It
+starts there without saves: to carry on with the ones you have, copy your `SaveGames` folder into `recompdata\Saved` on Windows or
+`recompdata` on Linux.
+
 ## Mods
 
 A mod is a folder or a `.zip` file with your own pictures, music, voices or texts. Put it in the `Mods` folder and switch it on under
@@ -220,7 +224,7 @@ doing. A save from just before the problem helps a lot: it's the newest file in 
   `Psypher-SDL-Before.log`.
 - **On Android:** use **Options → Language and Window → Save the Log** and attach the file.
 
-If you have a `Portable` folder, look for the logs in there.
+If you have a `Portable` folder, look for the logs in there, and in `recompdata` if you play through RecompLauncher.
 
 ## Development
 

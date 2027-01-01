@@ -17,7 +17,8 @@ namespace Psypher::Simulation
 	{
 		constexpr FClassicArtFiles InterfaceArt{"INTERFACE.MBS", "INTERFACE.FTX"};
 		constexpr FClassicArtFiles MemoryArt{"ONMEMORY.MBP", "ONMEMORY.FTP"};
-		constexpr int32 MarkAnimation = 0x1AF, CoinAnimation = 0x263, CoinsApart = 3;
+		constexpr std::string_view MarkAnimation = "TOLK_01";
+		constexpr int32 CoinAnimation = 0x263, CoinsApart = 3;
 		/** The mark is drawn over all the stage. */
 		constexpr uint8 MarkView = 0x26;
 		/** How far its mark goes toward being seen, or not, in a drawing; it is fully seen from half of all on. */
@@ -86,7 +87,7 @@ namespace Psypher::Simulation
 		bOtherWay = (InKind.Looks & 0x10) != 0;
 		bNoShadow = (InKind.Looks & 0x80) != 0;
 		Mark.Use(World.FindArt(InterfaceArt));
-		Mark.Change(MarkAnimation);
+		Mark.Change(Mark.Sprite.FindAnimation(MarkAnimation));
 		if (InKind.Mouth == MouthOver) { OwnMouth.Use(World.FindArt(InKind.Art)); }
 		if (HasCoins(InKind.Number)) { HeldCoin.Use(World.FindArt(MemoryArt)); }
 	}

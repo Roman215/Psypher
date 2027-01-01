@@ -5,19 +5,20 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string_view>
 
 namespace Psypher::Simulation
 {
 	FClassicChatPlace::FClassicChatPlace(FClassicWorld& InWorld, IClassicChat& InChat, float Up, EFaces InFaces)
 		: FClassicActor(InWorld), Has(InChat), Height(Up), Faces(InFaces)
 	{
-		constexpr int32 Sign = 0x1B1;
+		constexpr std::string_view Sign = "HEAR_01";
 		constexpr uint8 LayerOfSign = 7;
 		constexpr float Usual = 260.0f;
 		if (Height == 0.0f) { Height = Usual; }
 		UseArt(World.FindArt(Art));
 		SetLayer(LayerOfSign);
-		SetAnimation(Sign);
+		SetAnimation(FindAnimation(Sign));
 		bNoShadow = true;
 		Fade = 0.0f;
 	}

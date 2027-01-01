@@ -18,9 +18,10 @@ namespace Psypher::Simulation
 		constexpr FClassicArtFiles InterfaceArt{"INTERFACE.MBS", "INTERFACE.FTX"};
 		/** The views its frame and its other drawings are in, and the layer of the screen's that what is made stands on. */
 		constexpr uint8 FrameView = 0x2E, PicturesView = 0x30, MadeOn = 0x2F;
-		/** The frame as it opens, stands and closes; to the left each is so many on, and turned about as well. */
-		constexpr int32 FrameOpens = 0x2D7, FrameStands = 0x2D9, FrameCloses = 0x2DB, OnTheLeft = 6;
-		constexpr int32 HoldingShows = 0x2E5, TellingShows = 0x2E3, MixingShows = 0x2E7;
+		/** The frame as it opens, stands and closes; to the left each has one of its own, and is turned about as well. */
+		using FSides = std::array<std::string_view, 2>;
+		constexpr FSides FrameOpens{"MM_1", "MM_1R"}, FrameStands{"MM_2", "MM_2R"}, FrameCloses{"MM_3", "MM_3R"};
+		constexpr std::string_view HoldingShows = "MM_F_2", TellingShows = "MM_F_1", MixingShows = "MM_F_4";
 		/** The mark in the mixing's drawing at which the things are mixed. */
 		constexpr std::size_t MixesOnTrack = 1;
 		constexpr int32 MixesAt = 0xB;
@@ -167,11 +168,11 @@ namespace Psypher::Simulation
 		switch (State)
 		{
 			case EState::Opens:
-				Change(Drawn.Frame, FrameOpens);
+				ChangeFrame(FrameOpens);
 				if (IsOver(Drawn.Frame)) { State = EState::Holds; }
 				return;
 			case EState::Holds:
-				Change(Drawn.Frame, FrameStands);
+				ChangeFrame(FrameStands);
 				if (Held[0]) { State = EState::Comes; }
 				return;
 			case EState::Comes:
@@ -210,7 +211,7 @@ namespace Psypher::Simulation
 					for (std::optional<FHeld>& Each : Held) { Each.reset(); }
 					Told = {-1, -1};
 				}
-				Change(Drawn.Frame, FrameCloses);
+				ChangeFrame(FrameCloses);
 				if (!IsOver(Drawn.Frame))
 				{
 					if (Product != nullptr) { HoldsMade(); }
@@ -257,18 +258,18 @@ namespace Psypher::Simulation
 		Product->bHidden = true;
 	}
 
-	void FClassicMixing::Change(FClassicPicture& Picture, int32 Animation) const
+	void FClassicMixing::ChangeFrame(const std::array<std::string_view, 2>& Sides)
 	{
-		Picture.Change(bLeft ? Animation + OnTheLeft : Animation);
+		Drawn.Frame.Change(Drawn.Frame.Sprite.FindAnimation(Sides[bLeft ? 1 : 0]));
 	}
 
-	FClassicPicture& FClassicMixing::Made(std::optional<FClassicPicture>& Picture, int32 Animation) const
+	FClassicPicture& FClassicMixing::Made(std::optional<FClassicPicture>& Picture, std::string_view Animation) const
 	{
 		FClassicPicture& Shown = Picture.emplace();
 		Shown.Use(World.FindArt(InterfaceArt));
 		Shown.Sprite.DisplayList = PicturesView;
 		if (bLeft) { Shown.Sprite.Flags |= SpriteFlags::MirrorX; }
-		Shown.Set(Animation);
+		Shown.Set(Shown.Sprite.FindAnimation(Animation));
 		return Shown;
 	}
 }

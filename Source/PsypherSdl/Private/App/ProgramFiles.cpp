@@ -1,6 +1,7 @@
 #include "App/ProgramFiles.h"
 
 #include "Foundation/PathText.h"
+#include "Games/GameLauncher.h"
 #include "Games/ProfileFolder.h"
 #include "Kit/ProgramFolders.h"
 
@@ -26,20 +27,27 @@ namespace Psypher::Sdl
 			return std::nullopt;
 		}
 
-		/** The player's, beside the program or in the folder the system has for programs' files. */
+		/** The folder that a variable of the environment names; empty where none does. Nobody names an Android app any. */
+		[[maybe_unused]] std::filesystem::path FolderNamed(const char* Variable)
+		{
+			const char* const Folder = SDL_getenv(Variable);
+			return Folder != nullptr ? TextPath(Folder) : std::filesystem::path();
+		}
+
+		/** The player's, where a launcher keeps it, beside the program or in the folder the system has for programs' files. */
 		FProfile OwnProfile(const std::filesystem::path& Beside)
 		{
 #if defined(SDL_PLATFORM_WINDOWS)
 			// Within it as the engine has it for the Unreal version.
-			return FindProfile(Beside, SdlKit::UserFolder(), "Saved");
+			return FindProfile(Beside, SdlKit::UserFolder(), "Saved", FolderNamed(LauncherFolderVariable));
 #elif defined(SDL_PLATFORM_APPLE)
-			return FindProfile(Beside, SdlKit::UserFolder() / "Library" / "Application Support", "");
+			return FindProfile(Beside, SdlKit::UserFolder() / "Library" / "Application Support", "", FolderNamed(LauncherFolderVariable));
 #elif defined(SDL_PLATFORM_ANDROID)
 			// The app has one folder, for all of its own.
 			return {Beside / "Saved", {}, {}};
 #else
-			const char* const Data = SDL_getenv("XDG_DATA_HOME");
-			return FindProfile(Beside, Data != nullptr && *Data != '\0' ? TextPath(Data) : SdlKit::UserFolder() / ".local" / "share", "");
+			const std::filesystem::path Data = FolderNamed("XDG_DATA_HOME");
+			return FindProfile(Beside, !Data.empty() ? Data : SdlKit::UserFolder() / ".local" / "share", "", FolderNamed(LauncherFolderVariable));
 #endif
 		}
 	}

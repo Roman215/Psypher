@@ -18,9 +18,9 @@ namespace Psypher::Presentation
 	/** The buttons as the options name them, by their own numbers. */
 	namespace ClassicButtons
 	{
-		constexpr int32 Unassigned = 9, HeldAttack = 10;
-		/** The picture of a button among the words (none of its own: the first). */
-		PSYPHERCORE_API uint8 IconOf(int32 Button);
+		constexpr int32 Unassigned = 9;
+		/** The picture among the words of the button each thing she does is given, by whose book it is (none of its own: the first). */
+		PSYPHERCORE_API std::array<uint8, Simulation::ClassicWord::Buttons> Icons(const Simulation::FClassicFlags& Flags, int32 Book);
 	}
 
 	/**

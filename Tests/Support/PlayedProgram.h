@@ -41,6 +41,7 @@ namespace Psypher::Tests
 		virtual IGameWindow* Window() override { return nullptr; }
 		virtual std::optional<std::vector<FGivenFile>> PickedFiles() override { return Picked; }
 		virtual IWebPages* Web() override { return bHasWeb ? &Pages : nullptr; }
+		virtual bool IsKeptUpToDate() const override { return bKeptUpToDate; }
 		virtual std::string Version() const override { return "0.1.0"; }
 		virtual void Quit() override { bQuit = true; }
 		virtual std::string ComputersLanguage() const override { return "en-US"; }
@@ -53,7 +54,7 @@ namespace Psypher::Tests
 		/** None: the games' folder is looked through alone. */
 		std::optional<std::vector<FGivenFile>> Picked;
 		FTestWeb Pages;
-		bool bHasWeb = false;
+		bool bHasWeb = false, bKeptUpToDate = false;
 		std::unique_ptr<FEmptyShelf> Shelf;
 		int32 Shelves = 0;
 		std::shared_ptr<FSoundQueue> Heard;

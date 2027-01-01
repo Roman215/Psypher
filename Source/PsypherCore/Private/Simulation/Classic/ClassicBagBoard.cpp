@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <span>
+#include <string_view>
 #include <utility>
 
 namespace Psypher::Simulation
@@ -16,9 +17,10 @@ namespace Psypher::Simulation
 		constexpr FClassicArtFiles InterfaceArt{"INTERFACE.MBS", "INTERFACE.FTX"}, ThingsArt{"ONMEMORY.MBP", "ONMEMORY.FTP"};
 		constexpr uint8 BoardView = 0x2F;
 		constexpr int32 PlacesKept = 0x1A4, SoundOfSorting = 0x150;
-		/** The strips by the bags' looks: each opens, lies open so many on, and is rolled up again. */
-		constexpr std::array<int32, FClassicBags::LargestLooks + 1> StripOpens{1001, 1013, 1019, 1031};
-		constexpr int32 StripLies = 2, StripShuts = 4;
+		/** The strips by the bags' looks: each opens, lies open, and is rolled up again. */
+		enum : std::size_t { StripOpens, StripLies, StripShuts, StripShows };
+		constexpr std::array<std::array<std::string_view, StripShows>, FClassicBags::LargestLooks + 1> StripNames{{
+			{"BAG_3_1", "BAG_3_2", "BAG_3_3"}, {"BAG_5_1", "BAG_5_2", "BAG_5_3"}, {"BAG_6_1", "BAG_6_2", "BAG_6_3"}, {"BAG_8_1", "BAG_8_2", "BAG_8_3"}}};
 		/** The bags: each lies shut, stands open, is shut. */
 		constexpr int32 FirstBag = 0x230, OfEachBag = 4, BagOpens = 1, BagShuts = 2;
 		/** Every other row lies a little to the right; a bag stands lower than its strip, and smaller unless she points at it. */
@@ -139,8 +141,8 @@ namespace Psypher::Simulation
 			ERolls& Itself = Stands[Bag];
 			const std::size_t Looks = Of.Bags.All()[Bag].Kind();
 			const auto [X, Y] = PlaceOf({Bag}, Count);
-			const int32 Rolled = Strip == ERolls::IsOpen ? StripLies : Strip == ERolls::Shuts || Strip == ERolls::IsShut ? StripShuts : 0;
-			Show(Row.Strip, StripOpens[Looks] + Rolled, {X, Y}, 1.0f);
+			const std::size_t Rolled = Strip == ERolls::IsOpen ? StripLies : Strip == ERolls::Shuts || Strip == ERolls::IsShut ? StripShuts : StripOpens;
+			Show(Row.Strip, Row.Strip.Sprite.FindAnimation(StripNames[Looks][Rolled]), {X, Y}, 1.0f);
 			if ((Row.Strip.Sprite.Flags & SpriteFlags::Marked) != 0) { Strip = GoesTo(Strip); }
 			const int32 Shows = Itself == ERolls::Lies ? 0 : Itself == ERolls::Shuts || Itself == ERolls::IsShut ? BagShuts : BagOpens;
 			Show(Row.Bag, FirstBag + OfEachBag * static_cast<int32>(Looks) + Shows, {X, Y + BagLower}, At == FAt{Bag} ? 1.0f : BagSmaller);

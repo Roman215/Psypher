@@ -7,6 +7,7 @@
 #include "App/ProgramLog.h"
 #include "App/ProgramSettings.h"
 #include "App/SystemWebPages.h"
+#include "Games/GameLauncher.h"
 #include "Games/GamePlay.h"
 #include "Input/DeviceInput.h"
 #include "Input/PlayersPad.h"
@@ -21,6 +22,7 @@
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_stdinc.h>
 
 #include <memory>
 #include <mutex>
@@ -51,6 +53,7 @@ namespace Psypher::Sdl
 		/** Nothing is asked where nobody attends. */
 		virtual std::optional<std::vector<FGivenFile>> PickedFiles() override;
 		virtual IWebPages* Web() override { return Unattended ? nullptr : &WebPages; }
+		virtual bool IsKeptUpToDate() const override { return SDL_getenv(LauncherVariable) != nullptr; }
 		virtual IGameTyping* Typing() override { return &TextTyping.Typing(); }
 		virtual std::string Version() const override { return PSYPHER_VERSION; }
 		virtual void Quit() override { bQuit = true; }

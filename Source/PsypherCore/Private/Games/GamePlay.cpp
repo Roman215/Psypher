@@ -21,7 +21,7 @@ namespace Psypher
 	FGamePlay::FGamePlay(FPlayersFolders InFolders, IGameProgram& InProgram)
 		: Folders(std::move(InFolders)), Program(InProgram), Saves(Folders.Saves),
 		Mods(Folders.Mods, Folders.Exports, [this](const std::string& What) { Program.Tell(ETold::Warning, "Mods: " + What); }),
-		Updates(Program.Web(), Program.Version(), [this](const std::string& Line) { Program.Tell(ETold::Note, Line); })
+		Updates(Program.IsKeptUpToDate() ? nullptr : Program.Web(), Program.Version(), [this](const std::string& Line) { Program.Tell(ETold::Note, Line); })
 	{
 		if (IWebPages* const Web = Program.Web(); Web != nullptr && Program.Typing() != nullptr)
 		{

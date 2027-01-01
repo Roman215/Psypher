@@ -66,6 +66,32 @@ TEST_CASE("Classic's townsfolk stroll about their places, look to Gwendolyn and 
 	}
 }
 
+TEST_CASE("The marks over Classic's townsfolk and over their chats are the same in every release", "[Simulation][ClassicTalkers][GameData]")
+{
+	struct FNoChat final : IClassicChat
+	{
+		bool HasHer() const override { return false; }
+		uint8 HerMood() const override { return 0; }
+		bool IsPlaying() const override { return false; }
+		void Begin() override {}
+		void ShowMarks() override {}
+	};
+	const auto Id = GENERATE(EReleaseId::PlayStation4Europe, EReleaseId::PlayStation3America, EReleaseId::PlayStation4America, EReleaseId::PlayStation4Japan);
+	PSYPHER_REQUIRE_RELEASE(Release, Id);
+	INFO("release " << ReleaseName(Id));
+	Tests::FClassicArtOf Arts(Release);
+	FMeeting Meeting(Arts.Find(), Tests::ClassicTalkerCases[0].Kind, 0.0f, 100.0f);
+	const auto Shows = [](const FSprite& Sprite)
+	{
+		REQUIRE(0 <= Sprite.Animation);
+		return Sprite.Set->Animations[static_cast<std::size_t>(Sprite.Animation)].Name;
+	};
+	CHECK(Shows(Meeting.Talker->Over()[1]->Sprite) == "TOLK_01");
+	FNoChat Chat;
+	const FClassicChatPlace Place(Meeting.Encounter.World, Chat, 0.0f, FClassicChatPlace::EFaces::Any);
+	CHECK(Shows(Place.Picture.Sprite) == "HEAR_01");
+}
+
 TEST_CASE("Gwendolyn speaks to one of Classic's townsfolk: both come to the talk, it plays, and both go back to their ways", "[Simulation][ClassicTalkers][GameData]")
 {
 	struct FTalks final : IClassicTalks

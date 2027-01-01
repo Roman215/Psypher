@@ -571,12 +571,7 @@ namespace Psypher
 		FollowDevice(Held.Device);
 		Shaking = Heart.Step();
 		Bindings->Advance(Held, Inputs);
-		for (std::size_t Control = 0; Control < ControlIcons.size(); ++Control)
-		{
-			constexpr std::size_t Guard = 2;
-			const int32 Word = Control == Guard ? ClassicWord::GuardButton(Chapter ? Chapter->PlaysWhom() : 0) : ClassicWord::FirstButton + static_cast<int32>(Control);
-			ControlIcons[Control] = ClassicButtons::IconOf(Game.Flags.Word(Word));
-		}
+		ControlIcons = ClassicButtons::Icons(Game.Flags, Chapter ? Chapter->PlaysWhom() : 0);
 		if (!Opening && !bShowsStory && (!Pause || Pause->Board() != nullptr)) { CountStep(); }
 		if (PadNow.Pressed(EClassicButton::Pause) && MayPause()) { OpenPause(); }
 		// The room, the title and what is told alone keep to the original's picture.

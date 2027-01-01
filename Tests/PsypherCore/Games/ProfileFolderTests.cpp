@@ -175,6 +175,21 @@ TEST_CASE("Files that move join those that are there without saved games, and re
 	CHECK_FALSE(std::filesystem::exists(Places.Before / "SaveGames"));
 }
 
+TEST_CASE("The folder a launcher keeps for the game goes before Portable and the usual place, which stay as they are", "[Games]")
+{
+	const FProfilePlaces Places("Launchers");
+	const std::filesystem::path Launchers = Places.Beside / "recompdata";
+	Put(Places.Before / "SaveGames" / "Game01.save", 1);
+	std::filesystem::create_directories(Places.Beside / PortableName);
+	const FProfile Found = FindProfile(Places.Beside, Places.Programs, "Saved", Launchers);
+	CHECK(Found.Folder == Launchers / "Saved");
+	CHECK(Found.Moved.empty());
+	CHECK(Found.Unmoved.empty());
+	CHECK(FindProfile(Places.Beside, Places.Programs, "", Launchers).Folder == Launchers);
+	CHECK(In(Places.Before / "SaveGames" / "Game01.save") == 1);
+	CHECK(NamesIn(Places.Beside / PortableName).empty());
+}
+
 TEST_CASE("Files that cannot move stay whole and in use where they are", "[Games]")
 {
 	const FProfilePlaces Places("Unmoved");

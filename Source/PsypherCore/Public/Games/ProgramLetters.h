@@ -10,8 +10,8 @@
 namespace Psypher
 {
 	/**
-	 * The letters a PS4 release draws with, read from its program ("eboot.bin"): its fonts' glyph tables, known by the sizes of their
-	 * grids, and Classic's inline icons, known by the first of them, the same in every release.
+	 * The letters a PS4 release draws with, read from its program ("eboot.bin"): its fonts' glyph tables, known by their grids and by
+	 * what they hold, and Classic's inline icons, known by the first of them, the same in every release.
 	 */
 	PSYPHERCORE_API TResult<FLettering> ReadProgramLetters(std::span<const uint8> File, EReleaseId Release);
 

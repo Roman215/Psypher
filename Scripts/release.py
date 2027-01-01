@@ -68,7 +68,19 @@ NOTES = """\
 Psypher {version} is a remaster of Vanillaware's *Odin Sphere Leifthrasir* (PlayStation 3 and 4, 2016), rebuilt in Unreal Engine 5. Both
 of the game's modes are there, Refined and Classic. You need your own copy of the game. No game data is included.
 
-This is the first release.
+## New in {version}
+
+- **Classic mode no longer gets stuck after you press R2**, the button that sorts your bags. This happened with every copy of the game
+  except the European PlayStation 4 one.
+- With those copies, mixing and the signs over people's heads in Classic mode are drawn as they should be again.
+- Classic mode's first lesson names the right button for attacking.
+- Psypher looks harder for the letters in the Hong Kong copy, which stopped it with an error. I don't have that copy myself, so please tell
+  me if it works now.
+- If you start Psypher from RecompLauncher, it keeps your games, saves and settings in the launcher's folder and leaves updates to the
+  launcher.
+
+To update, close Psypher, unzip the new version into the same folder and replace the files. On Android, open the new APK. Your games, mods,
+saves and settings stay.
 
 ## What Psypher adds
 
@@ -114,7 +126,7 @@ Android, copy your game to the device, install the APK and pick the game's files
 ## What to expect
 
 Both modes are complete, from the title screen to their endings, and the way they play has been checked against the original game's code.
-Still, few people have played Psypher so far, which is why this is 0.9.0 and not 1.0:
+Still, few people have played Psypher so far, which is why this isn't 1.0 yet:
 
 - **Refined mode:** I'm playing through it myself on Windows. I've finished the first book and started the second, and I've fixed what I
   found on the way. The rest has been played by automated tests.
